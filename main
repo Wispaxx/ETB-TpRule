@@ -1,0 +1,50 @@
+[ENABLE]
+{$lua}
+if syntaxcheck then return end
+
+local zCord = getAddressSafe('[[[[[[BasePtr]+38]+0]+30]+2A0]+290]+1D8')
+
+if not zCord then
+  print("Address not found. Make sure the main cheat is active.")
+  return
+end
+
+if tpVertTmr then tpVertTmr.destroy() tpVertTmr=nil end
+
+local rWasDown = false
+local tWasDown = false
+local offset = 5 -- studs/units
+
+tpVertTmr = createTimer()
+tpVertTmr.Interval = 30
+tpVertTmr.onTimer = function()
+  local addr = getAddressSafe('[[[[[[BasePtr]+38]+0]+30]+2A0]+290]+1D8')
+  if not addr then return end
+
+  local rDown = isKeyPressed(0x52) -- R
+  local tDown = isKeyPressed(0x54) -- T
+
+  if rDown and not rWasDown then
+    local z = readFloat(addr)
+    if z then writeFloat(addr, z + offset) end
+  end
+
+  if tDown and not tWasDown then
+    local z = readFloat(addr)
+    if z then writeFloat(addr, z - offset) end
+  end
+
+  rWasDown = rDown
+  tWasDown = tDown
+end
+
+print("TP Up/Down ENABLED - R = +5, T = -5")
+{$asm}
+
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+
+if tpVertTmr then tpVertTmr.destroy() tpVertTmr=nil end
+print("TP Up/Down DISABLED")
+{$asm}
